@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>צ'קליסט נסיעות משפחתיות</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #333;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        
+        .add-item-form {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: none;
+        }
+        
+        .add-item-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .form-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checklist {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .category {
+            margin-bottom: 25px;
+        }
+        
+        .category-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border-right: 4px solid transparent;
+        }
+        
+        .item:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+        
+        .item.checked {
+            background: #d4edda;
+            border-right-color: #28a745;
+        }
+        
+        .item.checked .item-text {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .item-checkbox {
+            margin-left: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .item-text {
+            flex: 1;
+            font-size: 16px;
+            padding: 0 12px;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 15px;
+            min-width: auto;
+        }
+        
+        .btn-edit {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .edit-form {
+            display: none;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .edit-form.active {
+            display: flex;
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .form-group {
+                flex-direction: column;
+            }
+            
+            .form-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 צ'ק ליסט לנסיעה צפונה – עם קמה</h1>
+            <p>הכנו הכל לנסיעה המושלמת!</p>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="toggleAddForm()">
+                ➕ הוסף פריט חדש
+            </button>
+            <button class="btn btn-secondary" onclick="resetChecklist()">
+                🔄 התחל מחדש
+            </button>
+            <button class="btn btn-secondary" onclick="clearAll()">
+                🗑️ מחק רשימה
+            </button>
+            <button class="btn btn-danger" onclick="loadNewList()">
+                📝 רשימה חדשה
+            </button>
+        </div>
+        
+        <div class="add-item-form" id="addItemForm">
+            <div class="form-group">
+                <input type="text" class="form-input" id="newItemText" placeholder="שם הפריט החדש">
+                <select class="form-input" id="newItemCategory">
+                    <option value="🎒 תיק כחול קטן (לארוז בלילה)">🎒 תיק כחול קטן (לארוז בלילה)</option>
+                    <option value="🧳 תיק בד גדול">🧳 תיק בד גדול</option>
+                    <option value="🧳 מזוודה אדומה">🧳 מזוודה אדומה</option>
+                    <option value="👗 בגדים שלי">👗 בגדים שלי</option>
+                    <option value="🧴 תיק רחצה שלי">🧴 תיק רחצה שלי</option>
+                    <option value="🍽️ ציוד כללי">🍽️ ציוד כללי</option>
+                    <option value="🌅 לארוז בבוקר">🌅 לארוז בבוקר</option>
+                    <option value="רשימה חדשה">רשימה חדשה</option>
+                </select>
+                <button class="btn btn-primary" onclick="addItem()">הוסף</button>
+                <button class="btn btn-secondary" onclick="toggleAddForm()">ביטול</button>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% הושלם</div>
+        
+        <div class="checklist" id="checklist">
+            <!-- הפריטים יתווספו כאן דינמית -->
+        </div>
+    </div>
+
+    <script>
+        let checklistData = {
+            "🎒 תיק כחול קטן (לארוז בלילה)": [
+                "צעצועים לדרך",
+                "ערכת תמ״ל",
+                "טטרות",
+                "מוצצים",
+                "בגדי החלפה",
+                "תיק החתלה",
+                "שקית אשפה או שתיים"
+            ],
+            "🧳 תיק בד גדול": [
+                "סימילק קופסא גדולה",
+                "בקבוק תרמוס מים רותחים",
+                "חיתולים אקסטרה",
+                "מגבונים",
+                "רמקול קטן",
+                "מוצצים - 2 של לילה ו2 של יום",
+                "שמיכה גדולה שלנו"
+            ],
+            "🧳 מזוודה אדומה": [
+                "עגלה",
+                "מנשא",
+                "דוחה יתושים לחשמל",
+                "מקלחת - סבון, שמפו, אמבט, כוס",
+                "מגבת קמה ורודה",
+                "בגדים של קמה - 4 סטים + משהו חם",
+                "טטרות"
+            ],
+            "👗 בגדים שלי": [
+                "כובע",
+                "נעלי פלטפורמה שחורות",
+                "כפכפים חומים",
+                "שמלה לבנה",
+                "חולצה שחורה נעם",
+                "מכנס ירוק פלוס חולצת ג׳ינס",
+                "מכנס שחור מגניב",
+                "מכנס שחור מבריק",
+                "חולצה ארוכה / ג׳קט",
+                "בגד ים",
+                "מגבת לי"
+            ],
+            "🧴 תיק רחצה שלי": [
+                "מברשת שיניים",
+                "סרום לפנים",
+                "גומיה אלסטיק",
+                "קרם פנים",
+                "שמפו ומרכך"
+            ],
+            "🍽️ ציוד כללי": [
+                "אוכל לבית שם + מקינטה",
+                "אוכל ומים לדרך",
+                "גזייה"
+            ],
+            "🌅 לארוז בבוקר": [
+                "משטח פעילות",
+                "בקבוקים אקסטרא (אם נשארו)",
+                "מנשא",
+                "מוניטור + מטען",
+                "מברשת שיניים",
+                "רמקול",
+                "אייפד אחרי הטענה",
+                "מטענים להכל",
+                "מים",
+                "צעצועים",
+                "נחשוש",
+                "אוכל לדרך"
+            ]
+        };
+
+        let checkedItems = {};
+
+        function renderChecklist() {
+            const checklist = document.getElementById('checklist');
+            checklist.innerHTML = '';
+
+            Object.keys(checklistData).forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+
+                const categoryTitle = document.createElement('div');
+                categoryTitle.className = 'category-title';
+                categoryTitle.textContent = category;
+                categoryDiv.appendChild(categoryTitle);
+
+                checklistData[category].forEach((item, index) => {
+                    const itemKey = `${category}_${index}`;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `item ${checkedItems[itemKey] ? 'checked' : ''}`;
+                    
+                    itemDiv.innerHTML = `
+                        <input type="checkbox" class="item-checkbox" ${checkedItems[itemKey] ? 'checked' : ''} onchange="toggleItem('${itemKey}')">
+                        <span class="item-text">${item}</span>
+                        <div class="item-actions">
+                            <button class="btn btn-small btn-edit" onclick="editItem('${category}', ${index})">✏️</button>
+                            <button class="btn btn-small btn-delete" onclick="deleteItem('${category}', ${index})">🗑️</button>
+                        </div>
+                        <div class="edit-form" id="edit_${itemKey}">
+                            <input type="text" class="form-input" value="${item}" id="editText_${itemKey}">
+                            <button class="btn btn-small btn-primary" onclick="saveEdit('${category}', ${index})">שמור</button>
+                            <button class="btn btn-small btn-secondary" onclick="cancelEdit('${itemKey}')">ביטול</button>
+                        </div>
+                    `;
+                    
+                    categoryDiv.appendChild(itemDiv);
+                });
+
+                checklist.appendChild(categoryDiv);
+            });
+
+            updateProgress();
+        }
+
+        function toggleItem(itemKey) {
+            checkedItems[itemKey] = !checkedItems[itemKey];
+            renderChecklist();
+        }
+
+        function updateProgress() {
+            const totalItems = Object.values(checklistData).flat().length;
+            const checkedCount = Object.values(checkedItems).filter(checked => checked).length;
+            const percentage = totalItems > 0 ? Math.round((checkedCount / totalItems) * 100) : 0;
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${percentage}% הושלם (${checkedCount}/${totalItems})`;
+        }
+
+        function resetChecklist() {
+            if (confirm('האם אתה בטוח שאתה רוצה להתחיל מחדש? כל הסימונים יימחקו.')) {
+                checkedItems = {};
+                renderChecklist();
+            }
+        }
+
+        function clearAll() {
+            if (confirm('האם אתה בטוח שאתה רוצה למחוק את כל הרשימה הנוכחית?')) {
+                checklistData = {
+                    "🎒 תיק כחול קטן (לארוז בלילה)": [],
+                    "🧳 תיק בד גדול": [],
+                    "🧳 מזוודה אדומה": [],
+                    "👗 בגדים שלי": [],
+                    "🧴 תיק רחצה שלי": [],
+                    "🍽️ ציוד כללי": [],
+                    "🌅 לארוז בבוקר": [],
+                    "רשימה חדשה": []
+                };
+                checkedItems = {};
+                renderChecklist();
+            }
+        }
+
+        function loadNewList() {
+            if (confirm('האם אתה רוצה להתחיל עם רשימה חדשה ריקה? (הרשימה הנוכחית תישמר עד שתרענן את הדף)')) {
+                checklistData = {
+                    "רשימה חדשה": []
+                };
+                checkedItems = {};
+                renderChecklist();
+            }
+        }
+
+        function toggleAddForm() {
+            const form = document.getElementById('addItemForm');
+            form.classList.toggle('active');
+            if (form.classList.contains('active')) {
+                document.getElementById('newItemText').focus();
+            } else {
+                document.getElementById('newItemText').value = '';
+            }
+        }
+
+        function addItem() {
+            const text = document.getElementById('newItemText').value.trim();
+            const category = document.getElementById('newItemCategory').value;
+            
+            if (text) {
+                if (!checklistData[category]) {
+                    checklistData[category] = [];
+                }
+                checklistData[category].push(text);
+                document.getElementById('newItemText').value = '';
+                toggleAddForm();
+                renderChecklist();
+            }
+        }
+
+        function deleteItem(category, index) {
+            if (confirm('האם אתה בטוח שאתה רוצה למחוק פריט זה?')) {
+                checklistData[category].splice(index, 1);
+                
+                // Remove from checked items
+                const itemKey = `${category}_${index}`;
+                delete checkedItems[itemKey];
+                
+                // Update keys for remaining items
+                const newCheckedItems = {};
+                Object.keys(checkedItems).forEach(key => {
+                    const [keyCategory, keyIndex] = key.split('_');
+                    if (keyCategory === category && parseInt(keyIndex) > index) {
+                        newCheckedItems[`${keyCategory}_${parseInt(keyIndex) - 1}`] = checkedItems[key];
+                    } else if (keyCategory !== category || parseInt(keyIndex) < index) {
+                        newCheckedItems[key] = checkedItems[key];
+                    }
+                });
+                checkedItems = newCheckedItems;
+                
+                renderChecklist();
+            }
+        }
+
+        function editItem(category, index) {
+            const itemKey = `${category}_${index}`;
+            const editForm = document.getElementById(`edit_${itemKey}`);
+            editForm.classList.add('active');
+        }
+
+        function saveEdit(category, index) {
+            const itemKey = `${category}_${index}`;
+            const newText = document.getElementById(`editText_${itemKey}`).value.trim();
+            
+            if (newText) {
+                checklistData[category][index] = newText;
+                renderChecklist();
+            }
+        }
+
+        function cancelEdit(itemKey) {
+            const editForm = document.getElementById(`edit_${itemKey}`);
+            editForm.classList.remove('active');
+        }
+
+        // Event listener for Enter key in add item form
+        document.getElementById('newItemText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addItem();
+            }
+        });
+
+        // Initial render
+        renderChecklist();
+    </script>
+</body>
+</html>
